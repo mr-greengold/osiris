@@ -2,16 +2,20 @@ name: Sync fork with upstream
 
 on:
   schedule:
-    # Every 6 hours, every day (UTC)
-    # Frequent syncing picks up upstream updates as soon as they land
     - cron: "5 */4 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 10
     steps:
       - name: Sync upstream
         env:
