@@ -130,6 +130,12 @@ import { fetchMeteoSwissCameras } from './meteoswiss';
 import { fetchGlerlCameras } from './glerl';
 import { fetchNpsCameras } from './nps';
 import { fetchEsoCameras } from './eso';
+import { fetchNpsParkCameras } from './nps-parks';
+import { fetchJapanParkCameras } from './japan-parks';
+import { fetchShizuokaCameras } from './shizuoka';
+import { fetchMackinacCameras } from './mackinac';
+import { fetchWellingtonCameras } from './wellington';
+import { fetchToprCameras } from './topr';
 import { fetchHorizonsCameras } from './horizons';
 import {
   fetchLatamLiveCameras,
@@ -627,6 +633,12 @@ const RAW_REGION_FETCHERS: Record<string, RegionFetcher> = {
   'glerl': fetchGlerlCameras,
   'nps': fetchNpsCameras,
   'eso': fetchEsoCameras,
+  'nps-parks': fetchNpsParkCameras,
+  'japan-parks': fetchJapanParkCameras,
+  'shizuoka': fetchShizuokaCameras,
+  'mackinac': fetchMackinacCameras,
+  'wellington': fetchWellingtonCameras,
+  'topr': fetchToprCameras,
   'eastasia': fetchEastAsiaCameras,
   'seasia': fetchSeAsiaCameras,
   'westasia': fetchWestAsiaCameras,
@@ -680,8 +692,9 @@ const PAGED_REGION_BUDGET_MS = 30_000;
    each of their ~355 and ~125 playlists, and Geoje and Yeosu for each of
    their ~65 and ~115. Chile reads each of its ~100 cameras' pages, and Sejong
    each of its ~48 cameras' player pages before asking for their playlists;
-   Magelang asks for each of its ~50. */
-const SLOW_REGIONS = new Set(['florida', 'georgia', 'queensland', 'japan-rivers', 'austin', 'missouri', 'madrid', 'seattle', 'semarang', 'croatia', 'chungju', 'ansan', 'yogyakarta', 'busan', 'asan', 'geoje', 'yeosu', 'chile', 'sejong', 'magelang']);
+   Magelang asks for each of its ~50. Japan's park cameras have a page each,
+   ~35 in all. */
+const SLOW_REGIONS = new Set(['florida', 'georgia', 'queensland', 'japan-rivers', 'austin', 'missouri', 'madrid', 'seattle', 'semarang', 'croatia', 'chungju', 'ansan', 'yogyakarta', 'busan', 'asan', 'geoje', 'yeosu', 'chile', 'sejong', 'magelang', 'japan-parks']);
 
 /**
  * Regions are fetched a few at a time, not all forty-eight at once.
@@ -1073,7 +1086,7 @@ function getRegionsForBounds(lat: number, lng: number, radius: number): string[]
   if (inMiddleEast) regions.push('middle-east');
 
   // Japan
-  if (lat > 24 && lat < 46 && lng > 122 && lng < 154) regions.push('japan', 'japan-rivers', 'japan-roads');
+  if (lat > 24 && lat < 46 && lng > 122 && lng < 154) regions.push('japan', 'japan-rivers', 'japan-roads', 'japan-parks');
 
   // Seoul and Daegu, and Semarang in Java: the cities' own live cameras
   if (lat > 37.4 && lat < 37.75 && lng > 126.7 && lng < 127.25) regions.push('seoul');
@@ -1145,6 +1158,13 @@ function getRegionsForBounds(lat: number, lng: number, radius: number): string[]
   if (lat > 41.3 && lat < 49.1 && lng > -92.3 && lng < -82.3) regions.push('glerl');
   if (lat > 18.8 && lat < 49.5 && lng > -160.5 && lng < -66.5) regions.push('nps');
   if (lat > -25.2 && lat < -24.1 && lng > -70.9 && lng < -69.9) regions.push('eso');
+  if (lat > 27.0 && lat < 58.9 && lng > -136.4 && lng < -70.4) regions.push('nps-parks');
+  // Shizuoka's Mount Fuji, coast and mountain streams, the Mackinac Bridge, Wellington's
+  // harbour entrance and the Polish Tatras
+  if (lat > 34.2 && lat < 35.9 && lng > 137.7 && lng < 139.6) regions.push('shizuoka');
+  if (lat > 45.2 && lat < 46.4 && lng > -85.3 && lng < -84.1) regions.push('mackinac');
+  if (lat > -41.9 && lat < -40.8 && lng > 174.2 && lng < 175.4) regions.push('wellington');
+  if (lat > 48.7 && lat < 49.8 && lng > 19.3 && lng < 20.6) regions.push('topr');
 
   // Live webcams for regions with no traffic-authority feed of their own
   // Latin America + Caribbean (incl. Bermuda at 32.3N)
